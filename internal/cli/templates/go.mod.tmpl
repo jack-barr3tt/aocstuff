@@ -1,0 +1,8 @@
+module {{.ModulePath}}
+
+go {{.GoVersion}}
+
+require {{.Module}} {{.Version}}
+{{if .Replace}}
+replace {{.Module}} => {{.Replace}}
+{{end}}

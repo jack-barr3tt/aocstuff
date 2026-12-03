@@ -1,0 +1,21 @@
+when:
+  - event: tag
+    ref: refs/tags/v*
+
+steps:
+  - name: test
+    image: golang:1.27
+    commands:
+      - go test ./...
+
+  - name: github-release
+    image: node:22-alpine
+    depends_on:
+      - test
+    environment:
+      GITHUB_TOKEN:
+        from_secret: github_token
+    commands:
+      - apk add --no-cache git
+      - git fetch --tags --unshallow origin || git fetch --tags origin
+      - node scripts/github-release.mjs

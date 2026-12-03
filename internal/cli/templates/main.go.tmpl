@@ -1,0 +1,12 @@
+package main
+
+import (
+	"os"
+
+	"github.com/jack-barr3tt/aocstuff"
+	_ "{{.ModulePath}}/01"
+)
+
+func main() {
+	os.Exit(aocstuff.Run(aocstuff.Config{Year: {{.Year}}}, os.Args[1:]))
+}

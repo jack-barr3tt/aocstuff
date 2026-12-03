@@ -1,0 +1,4 @@
+# - name: example
+#   input: |-
+#     paste the example
+#   part1: 0
