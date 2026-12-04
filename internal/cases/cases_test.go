@@ -65,6 +65,29 @@ func TestParseCasesRejectsShape(t *testing.T) {
 	}
 }
 
+func TestNamedInput(t *testing.T) {
+	root := t.TempDir()
+	writeCase(t, root, "01", "- name: short\n  input: ab\n  part1: 2\n- name: from file\n  inputFile: sample.txt\n  part1: 4\n- name: gone\n  inputFile: nope.txt\n  part1: 1\n")
+	require.NoError(t, os.WriteFile(filepath.Join(root, "01", "sample.txt"), []byte("abcd"), 0o644))
+	dir := filepath.Join(root, "01")
+
+	got, err := cases.NamedInput(dir, "short")
+	require.NoError(t, err)
+	require.Equal(t, "ab", got)
+
+	got, err = cases.NamedInput(dir, "from file")
+	require.NoError(t, err)
+	require.Equal(t, "abcd", got)
+
+	_, err = cases.NamedInput(dir, "gone")
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "input file not found")
+
+	_, err = cases.NamedInput(dir, "missing")
+	require.Error(t, err)
+	require.Contains(t, err.Error(), `case "missing" not found`)
+}
+
 func TestHarness(t *testing.T) {
 	root := t.TempDir()
 	writeCase(t, root, "01", "- name: obbvb\n  input: obbvb\n  part1: 16\n")

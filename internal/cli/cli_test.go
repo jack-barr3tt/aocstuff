@@ -38,6 +38,30 @@ func TestRunCommand(t *testing.T) {
 	require.Equal(t, "hi\n", stdout)
 }
 
+func TestRunNamedCase(t *testing.T) {
+	root := t.TempDir()
+	writeRunRepo(t, root)
+	t.Chdir(root)
+
+	finish := capture(t)
+	code := cli.Run(cli.Config{}, []string{"run", "2", "--case", "short", "--part", "1"})
+	stdout, stderr := finish()
+	require.Zero(t, code, stderr)
+	require.Equal(t, "2\n", stdout)
+
+	finish = capture(t)
+	code = cli.Run(cli.Config{}, []string{"run", "2", "--case", "from file"})
+	stdout, stderr = finish()
+	require.Zero(t, code, stderr)
+	require.Equal(t, "4\nabcd\n", stdout)
+
+	finish = capture(t)
+	code = cli.Run(cli.Config{}, []string{"run", "2", "--case", "missing"})
+	_, stderr = finish()
+	require.NotZero(t, code)
+	require.Contains(t, stderr, `case "missing" not found`)
+}
+
 func TestRunSkipsUnimplementedPart(t *testing.T) {
 	root := t.TempDir()
 	writeRunRepo(t, root)
@@ -342,11 +366,13 @@ func init() {
 }
 `
 	files := map[string]string{
-		"main.go":      mainSrc,
-		"01/day.go":    day1,
-		"01/input.txt": "hihi",
-		"02/day.go":    day2,
-		"02/input.txt": "hi",
+		"main.go":       mainSrc,
+		"01/day.go":     day1,
+		"01/input.txt":  "hihi",
+		"02/day.go":     day2,
+		"02/input.txt":  "hi",
+		"02/sample.txt": "abcd",
+		"02/cases.yaml": "- name: short\n  input: ab\n  part1: 2\n- name: from file\n  inputFile: sample.txt\n  part1: 4\n  part2: abcd\n",
 	}
 	for name, contents := range files {
 		path := filepath.Join(root, name)

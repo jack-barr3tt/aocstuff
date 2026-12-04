@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"path/filepath"
 
+	"github.com/jack-barr3tt/aocstuff/internal/cases"
 	"github.com/jack-barr3tt/aocstuff/internal/solve"
 )
 
@@ -51,14 +52,24 @@ func Run(cfg Config, args []string) int {
 	}, args)
 }
 
-func (rt app) runDay(dayN, part int) error {
+func (rt app) runDay(dayN, part int, caseName string) error {
 	day, ok := rt.registry.Get(dayN)
 	if !ok {
 		return fmt.Errorf("day %d is not registered", dayN)
 	}
-	input, err := os.ReadFile(filepath.Join(day.Dir, "input.txt"))
-	if err != nil {
-		return fmt.Errorf("read input: %w", err)
+	var input string
+	if caseName == "" {
+		data, err := os.ReadFile(filepath.Join(day.Dir, "input.txt"))
+		if err != nil {
+			return fmt.Errorf("read input: %w", err)
+		}
+		input = string(data)
+	} else {
+		text, err := cases.NamedInput(day.Dir, caseName)
+		if err != nil {
+			return err
+		}
+		input = text
 	}
 	parts, err := selectedParts(day.Solver, part)
 	if err != nil {
