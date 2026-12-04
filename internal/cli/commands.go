@@ -16,7 +16,7 @@ The session cookie is read from a prompt or from AOC_SESSION in ~/.config/aocstu
 type grammar struct {
 	Init    initCmd    `cmd:"" help:"Create a sibling advent-of-code-<year> repo with a day 1 stub."`
 	Day     dayCmd     `cmd:"" help:"Add the next day, or the day you name, and download its input."`
-	Run     runCmd     `cmd:"" help:"Print the implemented parts for a registered day, using that day's input.txt."`
+	Run     runCmd     `cmd:"" help:"Print the implemented parts for a registered day, using that day's input.txt or a named case."`
 	Fetch   fetchCmd   `cmd:"" help:"Download the puzzle input."`
 	Session sessionCmd `cmd:"" help:"Save a new session cookie."`
 }
@@ -66,6 +66,7 @@ func (c *dayCmd) Run(rt *app) error {
 type runCmd struct {
 	Day  dayArg `arg:"" help:"Day from 1 to 25."`
 	Part int    `help:"Run only this part (1 or 2)."`
+	Case string `help:"Run this named case from cases.yaml instead of input.txt."`
 }
 
 func (c *runCmd) Validate() error {
@@ -81,12 +82,15 @@ func (c *runCmd) Run(rt *app) error {
 		if c.Part != 0 {
 			args = append(args, "--part", strconv.Itoa(c.Part))
 		}
+		if c.Case != "" {
+			args = append(args, "--case", c.Case)
+		}
 		if code := rt.delegate("run", args); code != 0 {
 			return exitStatus(code)
 		}
 		return nil
 	}
-	return rt.runDay(int(c.Day), c.Part)
+	return rt.runDay(int(c.Day), c.Part, c.Case)
 }
 
 type fetchCmd struct {

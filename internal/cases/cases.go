@@ -102,3 +102,30 @@ func (ex Example) loadInput(dir string) (string, bool, error) {
 	}
 	return string(data), true, nil
 }
+
+// NamedInput reads cases.yaml in dir and returns the input for the named case.
+// A missing inputFile is an error.
+func NamedInput(dir, name string) (string, error) {
+	data, err := os.ReadFile(filepath.Join(dir, "cases.yaml"))
+	if err != nil {
+		return "", fmt.Errorf("read cases: %w", err)
+	}
+	examples, err := ParseCases(data)
+	if err != nil {
+		return "", fmt.Errorf("parse cases: %w", err)
+	}
+	for _, ex := range examples {
+		if ex.Name != name {
+			continue
+		}
+		text, ok, err := ex.loadInput(dir)
+		if err != nil {
+			return "", err
+		}
+		if !ok {
+			return "", fmt.Errorf("%s: input file not found", ex.Name)
+		}
+		return text, nil
+	}
+	return "", fmt.Errorf("case %q not found", name)
+}
